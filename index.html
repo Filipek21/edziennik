@@ -76,7 +76,8 @@ const SUPABASE_KEY = 'sb_publishable_CZMSuI07O1k4k9J6CUQJVQ_da1rHXlY';
 // Konto, na które loguje PIN (utwórz je w Supabase: Authentication -> Users; hasło tego konta = Twój PIN)
 const SUPABASE_EMAIL = 'filipgluch1305@gmail.com';
 // ====================================================================
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let sb = null, sbErr = '';
+try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { sbErr = 'Nie można połączyć z Supabase: ' + e.message + '. Sprawdź SUPABASE_URL i SUPABASE_KEY oraz połączenie z internetem.'; }
 const STAT = ['obecny','nieobecny','spóźniony','usprawiedliwiony'];
 const DAYS = ['1|Poniedziałek','2|Wtorek','3|Środa','4|Czwartek','5|Piątek'];
 const LS = ['odbyta','odwołana','zastępstwo'];
@@ -226,15 +227,28 @@ async function load(t) {
 
 /* ---------- PIN, autoblokada ---------- */
 function pinView(m = '') {
+  const cfg = sbErr || (/TWOJ-PROJEKT|TWOJ_PUBLICZNY|twojadomena/.test(SUPABASE_URL + SUPABASE_KEY + SUPABASE_EMAIL) ? 'W pliku index.html nie uzupełniono SUPABASE_URL, SUPABASE_KEY lub SUPABASE_EMAIL.' : '');
   $('#app').innerHTML = `<form class="login" id="lf"><h1>E-dziennik</h1>
-   <label>Wpisz kod PIN<input name="p" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" required autofocus></label>
-   <div class="er" role="alert">${esc(m)}</div><button class="p">Odblokuj</button><button type="button" class="e" id="th">Zmień motyw (jasny / ciemny)</button></form>`;
+   <label>Wpisz kod PIN<input name="p" type="password" inputmode="text" autocomplete="current-password" required autofocus></label>
+   <label class="ck"><input type="checkbox" id="sp">Pokaż PIN</label>
+   <div class="er" role="alert">${esc(cfg || m)}</div><button class="p">Odblokuj</button><button type="button" class="e" id="th">Zmień motyw (jasny / ciemny)</button></form>`;
   $('#th').onclick = toggleTheme;
+  $('#sp').onchange = e => { $('#lf').p.type = e.target.checked ? 'text' : 'password'; };
   $('#lf').onsubmit = async e => {
     e.preventDefault();
-    const { error } = await sb.auth.signInWithPassword({ email: SUPABASE_EMAIL, password: e.target.p.value });
-    if (error) return pinView('Błędny PIN.');
-    await start();
+    if (!sb) return pinView(cfg);
+    const btn = e.target.querySelector('button.p'); btn.disabled = true; btn.textContent = 'Logowanie…';
+    try {
+      const { error } = await sb.auth.signInWithPassword({ email: SUPABASE_EMAIL.trim(), password: e.target.p.value });
+      if (error) {
+        const t = String(error.message || '');
+        return pinView(/invalid login/i.test(t) ? 'Błędny PIN albo adres e-mail konta. Sprawdź SUPABASE_EMAIL w index.html oraz hasło użytkownika w Supabase.'
+          : /confirm/i.test(t) ? 'Konto nie jest potwierdzone. W Supabase (Authentication → Users) potwierdź użytkownika.'
+          : /fetch|network/i.test(t) ? 'Brak połączenia z Supabase. Sprawdź SUPABASE_URL, SUPABASE_KEY i internet.'
+          : 'Błąd logowania: ' + t);
+      }
+      await start();
+    } catch (err) { pinView('Błąd: ' + (err && err.message || err)); }
   };
 }
 const lockMin = () => { const v = ls('lock'); return v === null ? 10 : +v; };
