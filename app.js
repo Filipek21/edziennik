@@ -1,8 +1,8 @@
 // === USTAWIENIA: wklej dane ze Supabase (Project Settings -> API) ===
-const SUPABASE_URL = 'https://TWOJ-PROJEKT.supabase.co';
-const SUPABASE_KEY = 'TWOJ_PUBLICZNY_ANON_KEY';
+const SUPABASE_URL = 'https://xbotwmirenikikfzmilh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_CZMSuI07O1k4k9J6CUQJVQ_da1rHXlY';
 // Konto, na które loguje PIN (utwórz je w Supabase: Authentication -> Users; hasło tego konta = Twój PIN)
-const SUPABASE_EMAIL = 'dziennik@twojadomena.pl';
+const SUPABASE_EMAIL = 'filipgluch1305@gmail.com';
 // ====================================================================
 let sb = null, sbErr = '';
 try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { sbErr = 'Nie można połączyć z Supabase: ' + e.message + '. Sprawdź SUPABASE_URL i SUPABASE_KEY oraz połączenie z internetem.'; }
