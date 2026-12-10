@@ -1,7 +1,0 @@
-E-DZIENNIK v1.10.01: NAPRAWA WIELKOŚCI NA KOMPUTERZE
-====================================================
-Przyczyna: od v1.06 strona powiększała się na dużych ekranach (html{zoom} 1,12 / 1,25 / 1,5 / 2 od 1700 px szerokości) i miała rosnącą czcionkę.
-Naprawa: zoom ustawiony na 1, czcionka bazowa 15 px (jak wcześniej). Telefon i tablet bez zmian.
-Gdyby kiedyś było za małe: w style.css zmień wartości "zoom" w sekcji "duże monitory" albo użyj powiększenia przeglądarki (Ctrl i +).
-Po wgraniu odśwież Ctrl+F5 (cache wersji sw.js zmieniony automatycznie).
-Nic nie zostało usunięte; wszystkie funkcje z v1.10.00 działają.
